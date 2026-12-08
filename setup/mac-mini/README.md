@@ -24,6 +24,26 @@ Die Anleitung ist für einen Mac mini mit Apple Silicon im Büro geschrieben. **
 
 **Bestanden:** Der Mitarbeiter kann das vereinbarte Portal öffnen. Der Owner findet von seinem zweiten Gerät den FileVault-Eintrag. Der Mitarbeiter sieht nur die für ihn freigegebenen Tresore.
 
+### Werkzeuge im Arbeitskonto einrichten
+
+**Owner, einmalig.** Installiere Apples Command Line Tools mit `xcode-select --install`, falls `xcode-select -p` keinen Pfad meldet. Installiere Homebrew im Adminkonto nach der offiziellen Anleitung. Der Owner pflegt die gemeinsame Installation. Führe die folgenden Befehle in seinem Terminal aus. [Homebrew-Installation](https://docs.brew.sh/Installation)
+
+```bash
+brew install gh jq ripgrep python gnupg
+brew install --cask 1password 1password-cli
+brew install dopplerhq/cli/doppler
+```
+
+**Mitarbeiter, im Standardkonto.** Ergänze einmal `eval "$(/opt/homebrew/bin/brew shellenv)"` in `~/.zprofile` und öffne ein neues Terminal. Prüfe mit `command -v brew git gh jq rg python3 op doppler`, ob alle acht Befehle einen Pfad liefern. Git und `gh` brauchst du fürs Repo, `rg` und `jq` für die Suche in Dateien und JSON, Python für Patchright und GnuPG für Dopplers Signaturprüfung. [Doppler-Installation](https://docs.doppler.com/docs/install-cli)
+
+| Zugang | Einmal einrichten | Bestanden |
+|---|---|---|
+| GitHub | `gh auth login` mit dem Firmenzugang abschließen. Für einen HTTPS-Clone anschließend `gh auth setup-git` ausführen. | `gh api user --jq .login` nennt den richtigen Nutzer. `gh repo view ORG/REPO --json nameWithOwner` findet das vereinbarte Repo. |
+| 1Password | Im Arbeitskonto die Desktop-App öffnen und unter **Einstellungen → Entwickler** die Integration mit der 1Password CLI aktivieren. Der Mitarbeiter bestätigt die Systemabfrage. | `op vault get "Arbeitstresor" >/dev/null && echo "Tresor erreichbar"` meldet Erfolg. Ersetze `Arbeitstresor` durch den freigegebenen Namen. [1Password CLI](https://developer.1password.com/docs/cli/get-started/) |
+| Doppler | Sobald das Arbeits-Repo geklont ist, in dessen Ordner wechseln. `doppler login --scope "$PWD" --no-copy` ausführen, dann mit `doppler setup` das freigegebene Projekt und die Entwicklungskonfiguration auswählen. | `doppler run --no-fallback -- /usr/bin/true && echo "Doppler erreichbar"` bestätigt den aktuellen Zugriff, ohne Secret-Werte auszugeben. [Doppler CLI](https://docs.doppler.com/docs/install-cli) |
+
+Wiederhole den Pfad- und Zugriffstest im ersten **T3-Terminal auf dem Mini**. So erkennst du, ob die Programme auch für den Agenten erreichbar sind. Einen Service-Account richtest du erst ein, wenn ein konkreter Hintergrundjob ohne anwesenden Menschen laufen soll.
+
 ## 3. T3 Connect für die tägliche Arbeit einrichten
 
 1. **Im Standardkonto des Mac mini:** Installiere die T3-CLI nach Herstelleranleitung. Für diesen Dauerläufer übernimmt der CLI-Hintergrunddienst den Betrieb. Ein bereits als Desktop-Host eingerichteter Mac nutzt die T3-App als Server. Pro Arbeitskonto genau einen dieser Betriebswege verwenden. [T3 installieren](https://t3.codes/docs/install)
