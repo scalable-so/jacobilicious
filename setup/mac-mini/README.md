@@ -16,13 +16,19 @@ Die Anleitung ist für einen Mac mini mit Apple Silicon im Büro geschrieben. **
 
 > Führe mich auf dem neuen Mac durch diese Anleitung. Prüfe zuerst Gerätenamen, macOS-Version, Benutzerkonto und vorhandene Programme. Überspringe bestandene Schritte. Führe die technischen Prüfungen selbst aus. Bei Login, MFA, Adminfreigabe oder Neustart sag mir genau, was ich auf welchem Gerät tun soll. Zugangsdaten gebe ich direkt in der jeweiligen App ein. Halte pro Schritt das beobachtete Ergebnis fest. Wenn etwas scheitert, nenne den ersten fehlgeschlagenen Test und setze dort wieder an.
 
-## 2. Eigentum und Arbeitskonto trennen
+## 2. Owner-Zugang zuerst, dann Eigentum und Arbeitskonto trennen
 
-1. **Owner:** Richte den Mac mit einem lokalen Administratorkonto ein. Überspringe den privaten Apple Account im Einrichtungsassistenten. Lege unter **Systemeinstellungen → Benutzer & Gruppen** ein persönliches **Standardkonto** für den Mitarbeiter an.
-2. **Owner:** Aktiviere unter **Datenschutz & Sicherheit → FileVault** die Verschlüsselung mit Wiederherstellungsschlüssel. Hinterlege ihn in einem Owner-Tresor, den du auch von einem zweiten Gerät erreichst. Bestimme, wer nach einem Neustart vor Ort entsperren kann. [Apple FileVault](https://support.apple.com/en-gb/guide/mac-help/mh11785/mac)
-3. **Mitarbeiter:** Melde dich im Standardkonto an. Richte dort die persönlichen Firmenzugänge ein. Gemeinsame Portal-Logins kommen in einen eigenen Arbeitstresor. Wiederherstellung für Admin, T3 und Passwortmanager bleibt beim Owner. [1Password-Tresore verwalten](https://support.1password.com/create-share-vaults-teams/)
+Die Reihenfolge ist fest: **1Password, dann Tailscale, dann SSH.** Ohne 1Password fehlen dir am Mini alle Zugänge. Ab SSH richtest du den Rest vom eigenen Rechner aus ein und musst nur noch für Systemabfragen an den Mini.
 
-**Bestanden:** Der Mitarbeiter kann das vereinbarte Portal öffnen. Der Owner findet von seinem zweiten Gerät den FileVault-Eintrag. Der Mitarbeiter sieht nur die für ihn freigegebenen Tresore.
+1. **Owner:** Lege das Adminpasswort zuerst auf deinem eigenen Gerät in 1Password an. Richte dann den Mac mit diesem lokalen Administratorkonto ein. Überspringe den privaten Apple Account im Einrichtungsassistenten.
+2. **Owner, 1Password:** Öffne am Mini **Safari** und melde dich bei 1Password im Web an. Ab jetzt kommen alle Passwörter, Logins und Schlüssel aus diesem Tab. Nichts aus dem Gedächtnis eintippen. [1Password im Browser](https://support.1password.com/getting-started-browser/)
+3. **Owner, Tailscale:** Lade Tailscale von `tailscale.com/download/mac`, installiere es und melde dich mit **demselben Konto an wie auf deinem eigenen Rechner**. Ein anderes Konto landet in einem anderen Tailnet. Verlangt das Tailnet eine Geräte-Freigabe, bestätige den Mini in der Tailscale-Verwaltung. [Tailscale installieren](https://tailscale.com/kb/1016/install-mac)
+4. **Owner, SSH:** Aktiviere **Systemeinstellungen → Allgemein → Freigaben → Entfernte Anmeldung** zunächst nur für das Adminkonto. Hinterlege deinen öffentlichen SSH-Schlüssel im Adminkonto unter `~/.ssh/authorized_keys`. Prüfe von deinem Rechner mit `ssh ADMINNUTZER@TAILSCALE-NAME 'whoami && hostname'`. [Apple-Fernanmeldung](https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac)
+5. **Owner:** Lege unter **Systemeinstellungen → Benutzer & Gruppen** ein persönliches **Standardkonto** für den Mitarbeiter an.
+6. **Owner:** Aktiviere unter **Datenschutz & Sicherheit → FileVault** die Verschlüsselung mit Wiederherstellungsschlüssel. Hinterlege ihn in einem Owner-Tresor, den du auch von einem zweiten Gerät erreichst. Bestimme, wer nach einem Neustart vor Ort entsperren kann. [Apple FileVault](https://support.apple.com/en-gb/guide/mac-help/mh11785/mac)
+7. **Mitarbeiter:** Melde dich im Standardkonto an. Richte dort die persönlichen Firmenzugänge ein. Gemeinsame Portal-Logins kommen in einen eigenen Arbeitstresor. Wiederherstellung für Admin, T3 und Passwortmanager bleibt beim Owner. [1Password-Tresore verwalten](https://support.1password.com/create-share-vaults-teams/)
+
+**Bestanden:** Der Owner erreicht das Adminkonto per SSH über Tailscale. Der Mitarbeiter kann das vereinbarte Portal öffnen. Der Owner findet von seinem zweiten Gerät den FileVault-Eintrag. Der Mitarbeiter sieht nur die für ihn freigegebenen Tresore.
 
 ### Werkzeuge im Arbeitskonto einrichten
 
@@ -55,8 +61,8 @@ Wiederhole den Pfad- und Zugriffstest im ersten **T3-Terminal auf dem Mini**. So
 
 ## 4. SSH als unabhängigen zweiten Zugang testen
 
-1. **Owner:** Verbinde Mini und Mitarbeiter-Laptop mit dem Firmen-Tailnet. Begrenze die Tailscale-Freigabe für diesen Zugang auf den vorgesehenen Nutzer, den Mini und TCP-Port 22. Prüfe bestehende breitere Freigaben mit. Stelle den Mini in ein Büronetz, aus dem er ausschließlich die für seine Arbeit vorgesehenen Systeme erreicht. [Tailscale-Zugriffsregeln](https://tailscale.com/docs/features/access-control/grants/grants-explained)
-2. Aktiviere auf dem Mini **Systemeinstellungen → Allgemein → Freigaben → Entfernte Anmeldung**. Wähle **Nur diese Benutzer** und füge das Arbeitskonto hinzu. Hinterlege dessen öffentlichen SSH-Schlüssel im Arbeitskonto unter `~/.ssh/authorized_keys`. Der private Schlüssel bleibt beim Mitarbeiter. [Apple-Fernanmeldung](https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac)
+1. **Owner:** Der Mini ist seit Schritt 2 im Firmen-Tailnet. Verbinde jetzt den Mitarbeiter-Laptop. Begrenze die Tailscale-Freigabe für diesen Zugang auf den vorgesehenen Nutzer, den Mini und TCP-Port 22. Prüfe bestehende breitere Freigaben mit. Stelle den Mini in ein Büronetz, aus dem er ausschließlich die für seine Arbeit vorgesehenen Systeme erreicht. [Tailscale-Zugriffsregeln](https://tailscale.com/docs/features/access-control/grants/grants-explained)
+2. Die Entfernte Anmeldung läuft seit Schritt 2. Füge unter **Systemeinstellungen → Allgemein → Freigaben → Entfernte Anmeldung → Nur diese Benutzer** das Arbeitskonto hinzu. Hinterlege dessen öffentlichen SSH-Schlüssel im Arbeitskonto unter `~/.ssh/authorized_keys`. Der private Schlüssel bleibt beim Mitarbeiter. [Apple-Fernanmeldung](https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac)
 3. **Mitarbeiter:** Wechsle am Laptop auf den Handy-Hotspot. Verbinde Tailscale. Ersetze in diesem Befehl `ARBEITSNUTZER` und `TAILSCALE-NAME` durch eure Werte. Vergleiche beim ersten Verbinden den angezeigten Host-Fingerabdruck mit dem Mini.
 
    ```bash
