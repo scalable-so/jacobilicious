@@ -115,7 +115,7 @@ PY
 
 ## 7. Übergabe mit echtem Neustart
 
-Plane den Neustart, solange der Owner vor Ort ist. Prüfe nach der Anmeldung im Arbeitskonto den gewählten T3-Host. Beim CLI-Host zeigt `t3 service status` den laufenden Dienst. Beim Desktop-Host muss ein T3-Fenster geöffnet sein. Öffne die App bei Bedarf, bevor du den Bildschirm sperrst. Für einen Kaltstart mit FileVault muss jemand vor Ort entsperren können. [T3-Dienstverhalten](https://t3.codes/docs/background-service) · [Apple FileVault](https://support.apple.com/en-gb/guide/mac-help/mh11785/mac)
+Plane den Neustart, solange der Owner vor Ort ist. Prüfe nach der Anmeldung im Arbeitskonto den gewählten T3-Host. Beim CLI-Host zeigt `t3 service status` den laufenden Dienst. Beim Desktop-Host ist der Autostart bestanden, wenn sich nach der Anmeldung selbstständig ein T3-Fenster öffnet. Fehlt es, vermerke den Autostart als fehlgeschlagen. Für den sofortigen Zugriff kannst du T3 von Hand öffnen. Prüfe danach das Anmeldeobjekt und wiederhole den Neustarttest. Für einen Kaltstart mit FileVault muss jemand vor Ort entsperren können. [T3-Dienstverhalten](https://t3.codes/docs/background-service) · [Apple FileVault](https://support.apple.com/en-gb/guide/mac-help/mh11785/mac)
 
 1. **Owner:** Starte den Mini neu, entsperre FileVault und stelle die Anmeldung im Arbeitskonto her. Sperre anschließend den Bildschirm.
 2. **Mitarbeiter am Hotspot:** Verbinde dich per SSH. Starte danach über T3 einen **neuen** Thread im Arbeits-Repo. Wiederhole den Aside-Lesetest und den Patchright-Klicktest.
@@ -125,6 +125,6 @@ Plane den Neustart, solange der Owner vor Ort ist. Prüfe nach der Anmeldung im 
 
 **Bei Mitarbeiterwechsel:** Der Owner sichert die Arbeitsdateien, widerruft T3-Geräte und Sitzungen, entzieht Tailnet-, Repo-, Provider- und Tresorzugriff und entfernt den öffentlichen SSH-Schlüssel.
 
-**Doppler:** Der Owner entzieht den Zugriff auf das Arbeitsprojekt. Verlässt der Mitarbeiter die Firma, entfernt der Owner ihn auch aus dem Doppler-Workplace. Prüfe im bisher verwendeten Arbeitskonto und Repo mit `doppler run --no-fallback -- /usr/bin/true`, dass Doppler den Zugriff verweigert. Widerrufe anschließend im selben Konto den lokalen CLI-Login mit `doppler login revoke`. [Doppler-Teamverwaltung](https://docs.doppler.com/docs/workplace-team)
+**Doppler:** Der Owner entzieht den Zugriff auf das Arbeitsprojekt. Verlässt der Mitarbeiter die Firma, entfernt der Owner ihn auch aus dem Doppler-Workplace. Prüfe im bisher verwendeten Arbeitskonto und Repo mit `doppler run --no-fallback -- /usr/bin/true`, dass Doppler den Zugriff verweigert. Bleibe im Arbeitskonto und im Stammordner desselben Repos. Führe `doppler login revoke --scope "$PWD"` aus. Bestätige den Widerruf, wenn die CLI den Pfad dieses Repos anzeigt. [Doppler-Teamverwaltung](https://docs.doppler.com/docs/workplace-team)
 
 Der Owner sperrt das Arbeitskonto. Gemeinsam bekannte Passwörter wechseln und Portal-Sitzungen widerrufen. Zum Abschluss testet der Owner den eigenen Zugang und prüft, dass das bisherige Gerät keinen Zugriff mehr hat.
