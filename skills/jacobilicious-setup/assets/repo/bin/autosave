@@ -18,6 +18,9 @@ command -v git >/dev/null 2>&1 || fail "failed: git not found in PATH"
 # No GitHub copy yet: nothing to sync.
 git remote get-url origin >/dev/null 2>&1 || { log "skip: no origin remote"; exit 0; }
 
+# Never commit unscanned: the pre-commit hook skips the secret scan when gitleaks is missing.
+command -v gitleaks >/dev/null 2>&1 || fail "failed: gitleaks not found in PATH, nothing saved. Ask the agent: install gitleaks"
+
 # A merge or rebase in progress needs a human.
 if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ] || [ -f .git/MERGE_HEAD ]; then
   fail "skip: merge or rebase in progress. Open the repo and say: save" 0
