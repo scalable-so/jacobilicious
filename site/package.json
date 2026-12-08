@@ -9,6 +9,7 @@
     "prebuild": "node scripts/pack.mjs",
     "build": "next build",
     "start": "next start -p 9200",
+    "pretest": "node scripts/pack.mjs",
     "test": "vitest run",
     "check": "npm run test && npm run build"
   },
