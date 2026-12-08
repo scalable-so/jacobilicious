@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(site, "..");
-const INCLUDE = ["README.md", "install.sh", "brand.md", "skills", "assets/banner.png"];
+const INCLUDE = ["README.md", "install.sh", "brand.md", "skills", "assets/banner.png", "setup/mac-mini/README.md"];
 const SKIP = new Set([".DS_Store"]);
 
 function walk(path, out) {

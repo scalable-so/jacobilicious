@@ -79,6 +79,8 @@ describe("zip", () => {
     const names = Object.keys(out);
     expect(names).toContain("jacobilicious/install.sh");
     expect(names).toContain("jacobilicious/README.md");
+    const guide = readFileSync(new URL("../../../setup/mac-mini/README.md", import.meta.url), "utf8");
+    expect(strFromU8(out["jacobilicious/setup/mac-mini/README.md"])).toBe(guide);
     expect(names).toContain("jacobilicious/skills/jacobilicious-setup/SKILL.md");
     expect(names.some((n) => n.startsWith("jacobilicious/site/") || n.includes("/.git/") || n.includes("/tests/"))).toBe(false);
     const access = strFromU8(out["jacobilicious/ACCESS.md"]);
