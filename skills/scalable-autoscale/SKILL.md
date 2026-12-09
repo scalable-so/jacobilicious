@@ -1,12 +1,12 @@
 ---
-name: ascale
-description: "Use when: /ascale, 'scale it', take Amazon products from ASIN to upload-ready main images, gallery, seamless A+ and Meta ads with the Scalable MCP. Not for: fixing one image or one slot in an existing listing (ask Scalable directly)."
+name: scalable-autoscale
+description: "Use when: /scalable-autoscale, autoscale, 'scale it', take Amazon products from ASIN to upload-ready main images, gallery, seamless A+ and Meta ads with the Scalable MCP. Not for: fixing one image or one slot in an existing listing (ask Scalable directly)."
 disable-model-invocation: true
 argument-hint: "[ASINs or Amazon URLs, max 3] [existing brand kit name]"
 allowed-tools: [Read, Write, Bash, Skill]
 ---
 
-# ascale
+# scalable-autoscale
 
 Take up to 3 Amazon products from ASIN to a finished, reviewed asset set made with the Scalable MCP. The operator answers 3 gates. Everything between them runs without asking.
 

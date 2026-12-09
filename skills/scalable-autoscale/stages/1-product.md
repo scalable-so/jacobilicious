@@ -4,7 +4,7 @@ Collect everything that exists about the product, then add it to Scalable. Colle
 
 ## Collect
 
-Run `python3 <skill folder>/scripts/collect.py <ASIN or Amazon URL> --out <run folder>/sources`, where `<skill folder>` is this skill's own folder (usually `~/.claude/skills/ascale`), never the working repository. It saves the files under `sources/<ASIN>/` and writes `sources.json`: the listing's title, bullets and description, 1 entry per item with its source, type and URL, and a `missing` list.
+Run `python3 <skill folder>/scripts/collect.py <ASIN or Amazon URL> --out <run folder>/sources`, where `<skill folder>` is this skill's own folder (usually `~/.claude/skills/scalable-autoscale`), never the working repository. It saves the files under `sources/<ASIN>/` and writes `sources.json`: the listing's title, bullets and description, 1 entry per item with its source, type and URL, and a `missing` list.
 
 It collects from:
 
