@@ -32,7 +32,7 @@ Die Reihenfolge ist fest: **1Password, Tailscale, SSH.** Ohne 1Password fehlen d
 1. **Adminpasswort zuerst in 1Password.** Der Agent legt auf dem Owner-Rechner den Eintrag `<gerätename>: <Owner>` im Owner-Tresor an. Du tippst das Passwort im Einrichtungsassistenten ab. Setzt du ein anderes, trägst du es sofort im Eintrag nach.
 2. **Einrichtungsassistent:** lokales Administratorkonto, Accountname wie auf deinen anderen Macs. Apple Account überspringen.
 3. **1Password:** In Safari bei 1Password im Web anmelden. Alle weiteren Zugänge kommen aus diesem Tab. [1Password im Browser](https://support.1password.com/getting-started-browser/)
-4. **Tailscale:** Von `tailscale.com/download/mac` installieren. Mit **demselben Konto wie auf dem Owner-Rechner** anmelden, sonst landet der Mini in einem anderen Tailnet. Verlangt das Tailnet eine Geräte-Freigabe, den Mini in der Tailscale-Verwaltung bestätigen. [Tailscale für Mac](https://tailscale.com/kb/1016/install-mac)
+4. **Tailscale:** Die App von `tailscale.com/download/mac` installieren, nur als Brücke bis SSH. In Phase 2 ersetzt der Agent sie durch den Systemdienst. Mit **demselben Konto wie auf dem Owner-Rechner** anmelden, sonst landet der Mini in einem anderen Tailnet. Verlangt das Tailnet eine Geräte-Freigabe, den Mini in der Tailscale-Verwaltung bestätigen. [Tailscale für Mac](https://tailscale.com/kb/1016/install-mac)
 5. **Freigaben:** Unter **Systemeinstellungen → Allgemein → Freigaben** die **Entfernte Anmeldung** und die **Bildschirmfreigabe** einschalten. **Entfernte Verwaltung** bleibt aus.
 6. **Agent sagen: „SSH ist an“.** Er meldet sich einmal mit dem Adminpasswort aus 1Password an, hinterlegt deinen öffentlichen Schlüssel und prüft `ssh <admin>@<tailscale-ip> 'whoami && hostname'` ohne Passwort. Abtippen musst du nichts.
 
@@ -57,11 +57,13 @@ Alles per `ssh <admin>@<tailscale-ip>`. `sudo` bekommt das Adminpasswort per Pip
 | Pfad | `eval "$(/opt/homebrew/bin/brew shellenv)"` in `~/.zprofile` |
 | Werkzeuge | `brew install gh jq ripgrep python gnupg dopplerhq/cli/doppler` und `brew install --cask 1password 1password-cli` |
 | Dauerbetrieb | `pmset -a sleep 0 disksleep 0 displaysleep 10 autorestart 1 womp 1` |
+| Tailscale als Systemdienst | `brew install tailscale`. Dann per `nohup`-Skript als root: App beenden und nach `~/.Trash` verschieben, `tailscaled install-system-daemon`, `tailscale up --hostname=<gerätename>`, Login-URL per `launchctl asuser … open -a Safari` am Mini öffnen. Der Owner meldet sich dort einmal an. Grund: Die App läuft erst nach einer Anmeldung, der Dienst schon am Anmeldefenster. Danach in der Tailscale-Verwaltung den alten Eintrag entfernen und den neuen auf `<gerätename>` umbenennen, `~/.ssh/config` auf die neue IP stellen |
+| Neustart-Test | `fdesetup authrestart -inputplist` (Benutzer und Passwort als Plist über stdin, `sudo` davor). Bestanden, wenn SSH ohne angemeldeten Nutzer zurückkommt, rund 30 Sekunden |
 | Aufräumen | GarageBand, iMovie, Keynote, Numbers, Pages und `/Library/Audio/Apple Loops` löschen. Systemapps liegen auf dem versiegelten Volume und bleiben |
 | Mitarbeiter-SSH | `https://github.com/<login>.keys` nach `~<mitarbeiter>/.ssh/authorized_keys` (700/600, Besitzer Mitarbeiter). Konto zu `com.apple.access_ssh` und `com.apple.access_screensharing` hinzufügen |
 | Tailnet-Regel | Zugriff des Mitarbeiters auf den Mini, TCP 22 und 5900, begrenzen. [Tailscale-Zugriffsregeln](https://tailscale.com/docs/features/access-control/grants/grants-explained) |
 
-**Bestanden:** `command -v brew git gh jq rg python3 op doppler` liefert 8 Pfade. `/Applications` enthält nur 1Password, Safari und Tailscale.
+**Bestanden:** `command -v brew git gh jq rg python3 op doppler` liefert 8 Pfade. `/Applications` enthält nur 1Password und Safari. Nach `authrestart` kommt SSH ohne Anmeldung zurück.
 
 ## 3. Übernahme (Mitarbeiter am eigenen Laptop)
 
@@ -88,7 +90,7 @@ Alles per `ssh <admin>@<tailscale-ip>`. `sudo` bekommt das Adminpasswort per Pip
 2. **Test vom Laptop über den Handy-Hotspot:** SSH, ein neuer T3-Thread, der Aside-Lesetest. Läuft T3 nicht von selbst, das Anmeldeobjekt prüfen und den Neustart wiederholen.
 3. **Protokoll** in der Notiz des Admin-Eintrags in 1Password: Gerätename, Tailscale-IP, Mitarbeiterkonto, wer vor Ort entsperrt, Datum, Testergebnisse.
 
-**Nach einem Stromausfall** startet der Mini von selbst, bleibt aber am FileVault-Bildschirm stehen, bis jemand vor Ort entsperrt. Für geplante Neustarts per SSH: `sudo fdesetup authrestart`.
+**Nach einem Stromausfall** startet der Mini von selbst, bleibt aber am FileVault-Bildschirm stehen, bis jemand vor Ort entsperrt. Eine USV zwischen Steckdose und Mini fängt kurze Ausfälle ab. Geplante Neustarts per SSH: `fdesetup authrestart`, dann ist er nach 30 Sekunden wieder erreichbar.
 
 ## Wenn etwas ausfällt
 
@@ -96,7 +98,7 @@ Alles per `ssh <admin>@<tailscale-ip>`. `sudo` bekommt das Adminpasswort per Pip
 |---|---|
 | Weder SSH noch T3 | vor Ort: Strom, FileVault-Bildschirm, Netzwerk |
 | SSH geht, T3 nicht | `t3 service status` im Mitarbeiterkonto |
-| T3 geht, SSH nicht | Tailscale am Mini, Tailnet-Regel für Port 22, `authorized_keys` |
+| T3 geht, SSH nicht | `tailscale status` am Mini (Systemdienst `com.tailscale.tailscaled`), Tailnet-Regel für Port 22, `authorized_keys` |
 | Nur das Portal nicht | Aside-Arbeitsprofil öffnen, Sitzung erneuern |
 
 ## Mitarbeiterwechsel
