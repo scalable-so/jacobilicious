@@ -86,17 +86,17 @@ Alles per `ssh <admin>@<tailscale-ip>`. `sudo` bekommt das Adminpasswort per Pip
 
 ## 4. Übergabe (Owner vor Ort)
 
-1. **Neustart:** Owner startet den Mini neu und entsperrt FileVault. Der Mitarbeiter meldet sich per Bildschirmfreigabe an und sperrt den Bildschirm.
+1. **Neustart:** Owner startet den Mini neu und entsperrt FileVault, am Mini oder per SSH aus dem LAN (siehe unten). Der Mitarbeiter meldet sich per Bildschirmfreigabe an und sperrt den Bildschirm.
 2. **Test vom Laptop über den Handy-Hotspot:** SSH, ein neuer T3-Thread, der Aside-Lesetest. Läuft T3 nicht von selbst, das Anmeldeobjekt prüfen und den Neustart wiederholen.
 3. **Protokoll** in der Notiz des Admin-Eintrags in 1Password: Gerätename, Tailscale-IP, Mitarbeiterkonto, wer vor Ort entsperrt, Datum, Testergebnisse.
 
-**Nach einem Stromausfall** startet der Mini von selbst, bleibt aber am FileVault-Bildschirm stehen, bis jemand vor Ort entsperrt. Eine USV zwischen Steckdose und Mini fängt kurze Ausfälle ab. Geplante Neustarts per SSH: `sudo fdesetup authrestart`, dann ist er nach 30 Sekunden wieder erreichbar.
+**Nach einem Stromausfall** startet der Mini von selbst und wartet am FileVault-Bildschirm. Tailscale läuft dann noch nicht, aber SSH im LAN schon: `ssh <admin>@<lan-ip>` mit Passwort statt Schlüssel meldet „This system is locked“ und entsperrt mit dem Adminpasswort aus 1Password („System successfully unlocked“). Nach rund einer Minute ist der Mini wieder im Tailnet. Dafür muss der Mini per LAN-Kabel am Router hängen und der entsperrende Rechner im selben Netz sein, vor Ort oder per VPN des Routers. Eine USV zwischen Steckdose und Mini fängt kurze Ausfälle ganz ab. Geplante Neustarts per SSH: `sudo fdesetup authrestart`, dann ist er nach 30 Sekunden wieder erreichbar.
 
 ## Wenn etwas ausfällt
 
 | Symptom | Zuerst prüfen |
 |---|---|
-| Weder SSH noch T3 | vor Ort: Strom, FileVault-Bildschirm, Netzwerk |
+| Weder SSH noch T3 | Antwortet der Mini im LAN (`ping <gerätename>.local`), per SSH mit Passwort FileVault entsperren. Sonst vor Ort: Strom, Netzwerkkabel |
 | SSH geht, T3 nicht | `t3 service status` im Mitarbeiterkonto |
 | T3 geht, SSH nicht | `tailscale status` am Mini (Systemdienst `com.tailscale.tailscaled`), Tailnet-Regel für Port 22, `authorized_keys` |
 | Nur das Portal nicht | Aside-Arbeitsprofil öffnen, Sitzung erneuern |
