@@ -60,6 +60,21 @@ You only start the setup yourself. The other 4 start on their own when they are 
 | `jacobilicious-engineer` | you want to turn a task into a skill | Writes new skills and rules for your agent. |
 | `jacobilicious-ai-native` | you want to know how AI-native your setup is | Scores your repos and setup out of 100 and lists the next steps, best first. |
 
+## Extra skill: ascale
+
+`/ascale` is for Amazon sellers who use [Scalable](https://scalable.so).
+Give it up to 3 ASINs or Amazon links. It collects the listing and the brand's store page, builds a brand kit, and makes main images, gallery images, a seamless A+ page and Meta ads with Scalable. It reviews every image against the real product photos and hands you the best one per slot.
+
+It asks you 3 times: before it spends credits, after the plan, and at the end. Nothing is published without you.
+
+| What | What for |
+|---|---|
+| A Scalable account with credits | Scalable makes the images. |
+| The Scalable connection | Run `claude mcp add --transport http scalable https://scalable.so/api/mcp` once, then type `/mcp` to sign in. |
+| Python 3, and ffmpeg for video frames | The script that collects the listing. |
+
+Type `/ascale B0XXXXXXXX`. It only starts when you type it.
+
 ## What the setup creates
 
 The setup suggests 3 private folders with history. Such a folder is called a repo.
@@ -106,7 +121,7 @@ jacobilicious/
 ├── README.md        this file
 ├── install.sh       copies the skills to ~/.claude
 ├── brand.md         the voice of Jacobilicious in the chat
-└── skills/          the 5 skills
+└── skills/          the 5 setup skills and ascale
 ```
 
 `install.sh` deletes nothing. An older copy of the skills moves to the archive in `~/.claude/skills-archive/`.
@@ -123,7 +138,7 @@ Yes. The setup installs the official PDF skill from Anthropic for this.
 No. The setup shows you before and after and waits for your yes.
 
 **How do I remove it?**
-Delete every `jacobilicious-*` folder in `~/.claude/skills/`. Your repos and files stay.
+Delete every `jacobilicious-*` folder and the `ascale` folder in `~/.claude/skills/`. Your repos and files stay.
 
 ## Please do not share
 
