@@ -90,7 +90,7 @@ Alles per `ssh <admin>@<tailscale-ip>`. `sudo` bekommt das Adminpasswort per Pip
 2. **Test vom Laptop über den Handy-Hotspot:** SSH, ein neuer T3-Thread, der Aside-Lesetest. Läuft T3 nicht von selbst, das Anmeldeobjekt prüfen und den Neustart wiederholen.
 3. **Protokoll** in der Notiz des Admin-Eintrags in 1Password: Gerätename, Tailscale-IP, Mitarbeiterkonto, wer vor Ort entsperrt, Datum, Testergebnisse.
 
-**Nach einem Stromausfall** startet der Mini von selbst, bleibt aber am FileVault-Bildschirm stehen, bis jemand vor Ort entsperrt. Eine USV zwischen Steckdose und Mini fängt kurze Ausfälle ab. Geplante Neustarts per SSH: `fdesetup authrestart`, dann ist er nach 30 Sekunden wieder erreichbar.
+**Nach einem Stromausfall** startet der Mini von selbst, bleibt aber am FileVault-Bildschirm stehen, bis jemand vor Ort entsperrt. Eine USV zwischen Steckdose und Mini fängt kurze Ausfälle ab. Geplante Neustarts per SSH: `sudo fdesetup authrestart`, dann ist er nach 30 Sekunden wieder erreichbar.
 
 ## Wenn etwas ausfällt
 
