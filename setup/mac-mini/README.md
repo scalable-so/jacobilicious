@@ -1,130 +1,107 @@
 # Einen Mac mini als Arbeitsplatz für einen Remote-Mitarbeiter einrichten
 
-Am Ende kann dein Mitarbeiter von seinem Laptop aus einen Agenten starten, im Firmen-Repo arbeiten und ein angemeldetes Webportal bedienen. Du behältst den Mac, die Adminrechte und die Möglichkeit, den Zugang wiederherzustellen oder zu entziehen.
+Am Ende arbeitet dein Mitarbeiter von seinem Laptop aus auf dem Mini: per SSH, per T3 mit einem Agenten und in angemeldeten Webportalen. Du behältst Gerät, Adminrechte und die Möglichkeit, den Zugang wiederherzustellen oder zu entziehen.
 
-Die Anleitung ist für einen Mac mini mit Apple Silicon im Büro geschrieben. **Owner** ist die Person, der das Gerät und die Firmenkonten gehören. **Mitarbeiter** ist die Person, die damit arbeitet. Beim eigenen Mac kannst du beide Rollen übernehmen.
+**Owner** ist die Person, der Gerät und Firmenkonten gehören. **Mitarbeiter** ist die Person, die damit arbeitet.
 
-## 1. Alles für den ersten Durchlauf bereitlegen
+**Der Weg:** Vor Ort nur so viel, bis SSH vom Owner-Rechner aufs Adminkonto läuft. Den Rest richtet der Agent auf dem Owner-Rechner per SSH ein. Danach übernimmt der Mitarbeiter von seinem Laptop aus.
 
-| Wer | Was bereitliegen muss |
+| Phase | Wer | Wo | Dauer |
+|---|---|---|---|
+| 1. Vor Ort bis SSH | Owner | am Mini | 20 Minuten |
+| 2. Einrichtung per SSH | Agent des Owners | Owner-Rechner | 15 Minuten |
+| 3. Übernahme | Mitarbeiter | eigener Laptop | 30 Minuten |
+| 4. Übergabe | beide | Owner vor Ort | 10 Minuten |
+
+## Bereitlegen
+
+| Wer | Was |
 |---|---|
-| Owner vor Ort | Mac mit Strom, Netzwerk, Bildschirm und Tastatur. Zugriff auf Firmen-Passwortmanager, Tailscale-Verwaltung und die Wiederherstellungsadresse für das T3-Konto. |
-| Mitarbeiter | Eigener Laptop, Firmen-E-Mail mit MFA, Zugang zum Arbeits-Repo und zu einem Agenten-Anbieter wie Claude oder Codex. |
-| Gemeinsam | Einen Namen für den Mac, ein freigegebenes Repo und ein Webportal für den Abschlusstest festlegen. Ein Smartphone mit Hotspot bereithalten. |
+| Owner | Mini mit Strom, Netzwerk, Bildschirm, Tastatur. 1Password, Tailscale-Verwaltung, ein Agent auf dem eigenen Rechner, der dort `op` und SSH nutzen darf. |
+| Mitarbeiter | Laptop im Firmen-Tailnet, Firmen-E-Mail mit MFA, öffentlicher SSH-Schlüssel auf GitHub, Zugang zum Arbeits-Repo und zu Claude oder Codex. |
+| Gemeinsam | Gerätename (Schema `scalable-mini-NN`), Arbeits-Repo, ein Webportal für den Abschlusstest. |
 
-**Wenn du einen Agenten durch die Einrichtung führen lässt, gib ihm diesen Auftrag:**
+**Auftrag an den Agenten des Owners:**
 
-> Führe mich auf dem neuen Mac durch diese Anleitung. Prüfe zuerst Gerätenamen, macOS-Version, Benutzerkonto und vorhandene Programme. Überspringe bestandene Schritte. Führe die technischen Prüfungen selbst aus. Bei Login, MFA, Adminfreigabe oder Neustart sag mir genau, was ich auf welchem Gerät tun soll. Zugangsdaten gebe ich direkt in der jeweiligen App ein. Halte pro Schritt das beobachtete Ergebnis fest. Wenn etwas scheitert, nenne den ersten fehlgeschlagenen Test und setze dort wieder an.
+> Führe mich durch `setup/mac-mini/README.md`. Am Mini sag mir pro Schritt genau, was ich wo klicke, ohne Erklärungen. Sobald SSH läuft, machst du alles Weitere selbst per SSH. Passwörter liest du aus 1Password und gibst sie nie aus.
 
-## 2. Eigentum und Arbeitskonto trennen
+## 1. Vor Ort bis SSH (Owner am Mini)
 
-1. **Owner:** Richte den Mac mit einem lokalen Administratorkonto ein. Überspringe den privaten Apple Account im Einrichtungsassistenten. Lege unter **Systemeinstellungen → Benutzer & Gruppen** ein persönliches **Standardkonto** für den Mitarbeiter an.
-2. **Owner:** Aktiviere unter **Datenschutz & Sicherheit → FileVault** die Verschlüsselung mit Wiederherstellungsschlüssel. Hinterlege ihn in einem Owner-Tresor, den du auch von einem zweiten Gerät erreichst. Bestimme, wer nach einem Neustart vor Ort entsperren kann. [Apple FileVault](https://support.apple.com/en-gb/guide/mac-help/mh11785/mac)
-3. **Mitarbeiter:** Melde dich im Standardkonto an. Richte dort die persönlichen Firmenzugänge ein. Gemeinsame Portal-Logins kommen in einen eigenen Arbeitstresor. Wiederherstellung für Admin, T3 und Passwortmanager bleibt beim Owner. [1Password-Tresore verwalten](https://support.1password.com/create-share-vaults-teams/)
+Die Reihenfolge ist fest: **1Password, Tailscale, SSH.** Ohne 1Password fehlen dir am Mini alle Zugänge.
 
-**Bestanden:** Der Mitarbeiter kann das vereinbarte Portal öffnen. Der Owner findet von seinem zweiten Gerät den FileVault-Eintrag. Der Mitarbeiter sieht nur die für ihn freigegebenen Tresore.
+1. **Adminpasswort zuerst in 1Password.** Der Agent legt auf dem Owner-Rechner den Eintrag `<gerätename>: <Owner>` im Owner-Tresor an. Du tippst das Passwort im Einrichtungsassistenten ab. Setzt du ein anderes, trägst du es sofort im Eintrag nach.
+2. **Einrichtungsassistent:** lokales Administratorkonto, Accountname wie auf deinen anderen Macs. Apple Account überspringen.
+3. **1Password:** In Safari bei 1Password im Web anmelden. Alle weiteren Zugänge kommen aus diesem Tab. [1Password im Browser](https://support.1password.com/getting-started-browser/)
+4. **Tailscale:** Von `tailscale.com/download/mac` installieren. Mit **demselben Konto wie auf dem Owner-Rechner** anmelden, sonst landet der Mini in einem anderen Tailnet. Verlangt das Tailnet eine Geräte-Freigabe, den Mini in der Tailscale-Verwaltung bestätigen. [Tailscale für Mac](https://tailscale.com/kb/1016/install-mac)
+5. **Freigaben:** Unter **Systemeinstellungen → Allgemein → Freigaben** die **Entfernte Anmeldung** und die **Bildschirmfreigabe** einschalten. **Entfernte Verwaltung** bleibt aus.
+6. **Agent sagen: „SSH ist an“.** Er meldet sich einmal mit dem Adminpasswort aus 1Password an, hinterlegt deinen öffentlichen Schlüssel und prüft `ssh <admin>@<tailscale-ip> 'whoami && hostname'` ohne Passwort. Abtippen musst du nichts.
 
-### Werkzeuge im Arbeitskonto einrichten
+**Bestanden:** SSH vom Owner-Rechner aufs Adminkonto klappt ohne Passwort.
 
-**Owner, einmalig.** Installiere Apples Command Line Tools mit `xcode-select --install`, falls `xcode-select -p` keinen Pfad meldet. Installiere Homebrew im Adminkonto nach der offiziellen Anleitung. Der Owner pflegt die gemeinsame Installation. Führe die folgenden Befehle in seinem Terminal aus. [Homebrew-Installation](https://docs.brew.sh/Installation)
+Diese drei Dinge brauchen den Bildschirm. Erledige sie, solange du vor Ort bist:
 
-```bash
-brew install gh jq ripgrep python gnupg
-brew install --cask 1password 1password-cli
-brew install dopplerhq/cli/doppler
-```
+7. **FileVault:** **Datenschutz & Sicherheit → FileVault → Einschalten**, „Wiederherstellungsschlüssel erstellen“ wählen, nicht iCloud. Den Schlüssel sofort als Feld `FileVault` in den Admin-Eintrag in 1Password eintragen. [Apple FileVault](https://support.apple.com/en-gb/guide/mac-help/mh11785/mac)
+8. **Wo ist?:** Unter **Systemeinstellungen → Anmelden** mit einem Apple Account auf Firmenadresse anmelden. Unter iCloud alles aus außer **„Wo ist mein Mac?“**. Login als `Apple [Firma]` im Owner-Tresor.
+9. **Mitarbeiterkonto:** **Benutzer & Gruppen → Benutzer hinzufügen**, Typ **Standard**, Accountname `vornamenachname`, vorläufiges Passwort. „Diesen Computer verwalten“ bleibt aus.
 
-**Mitarbeiter, im Standardkonto.** Ergänze einmal `eval "$(/opt/homebrew/bin/brew shellenv)"` in `~/.zprofile` und öffne ein neues Terminal. Prüfe mit `command -v brew git gh jq rg python3 op doppler`, ob alle acht Befehle einen Pfad liefern. Git und `gh` brauchst du fürs Repo, `rg` und `jq` für die Suche in Dateien und JSON, Python für Patchright und GnuPG für Dopplers Signaturprüfung. [Doppler-Installation](https://docs.doppler.com/docs/install-cli)
+## 2. Einrichtung per SSH (Agent des Owners)
 
-| Zugang | Einmal einrichten | Bestanden |
+Alles per `ssh <admin>@<tailscale-ip>`. `sudo` bekommt das Adminpasswort per Pipe direkt aus 1Password (`op read … | ssh … 'sudo -S -p "" …'`). Der Wert erscheint nie im Terminal.
+
+| Schritt | Befehl auf dem Mini (mit `sudo`, wo nötig) |
+|---|---|
+| SSH-Alias auf dem Owner-Rechner | Eintrag in `~/.ssh/config` mit Tailscale-IP und 1Password-SSH-Agent |
+| Gerätename | `scutil --set ComputerName/LocalHostName/HostName <gerätename>` |
+| Command Line Tools | `softwareupdate -l`, dann `softwareupdate -i "Command Line Tools for Xcode …" --agree-to-license` |
+| Homebrew | `/opt/homebrew` anlegen und dem Admin übergeben, dann `git clone https://github.com/Homebrew/brew /opt/homebrew`. Der offizielle Installer braucht ein Terminal am Mini für `sudo` |
+| Pfad | `eval "$(/opt/homebrew/bin/brew shellenv)"` in `~/.zprofile` |
+| Werkzeuge | `brew install gh jq ripgrep python gnupg dopplerhq/cli/doppler` und `brew install --cask 1password 1password-cli` |
+| Dauerbetrieb | `pmset -a sleep 0 disksleep 0 displaysleep 10 autorestart 1 womp 1` |
+| Aufräumen | GarageBand, iMovie, Keynote, Numbers, Pages und `/Library/Audio/Apple Loops` löschen. Systemapps liegen auf dem versiegelten Volume und bleiben |
+| Mitarbeiter-SSH | `https://github.com/<login>.keys` nach `~<mitarbeiter>/.ssh/authorized_keys` (700/600, Besitzer Mitarbeiter). Konto zu `com.apple.access_ssh` und `com.apple.access_screensharing` hinzufügen |
+| Tailnet-Regel | Zugriff des Mitarbeiters auf den Mini, TCP 22 und 5900, begrenzen. [Tailscale-Zugriffsregeln](https://tailscale.com/docs/features/access-control/grants/grants-explained) |
+
+**Bestanden:** `command -v brew git gh jq rg python3 op doppler` liefert 8 Pfade. `/Applications` enthält nur 1Password, Safari und Tailscale.
+
+## 3. Übernahme (Mitarbeiter am eigenen Laptop)
+
+1. **SSH testen:** `ssh <mitarbeiter>@<gerätename> 'whoami && hostname'`. Den Host-Fingerabdruck beim ersten Mal mit dem Owner abgleichen.
+2. **Grafisch anmelden:** Im Finder **Gehe zu → Mit Server verbinden**, `vnc://<gerätename>`, mit dem eigenen Konto anmelden. Vorläufiges Passwort unter **Benutzer & Gruppen** ändern.
+3. **Pfad:** `echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile`, neues Terminal, `command -v brew gh op doppler`.
+4. **Zugänge**, einmal einrichten:
+
+| Zugang | Einrichten | Bestanden |
 |---|---|---|
-| GitHub | `gh auth login` mit dem Firmenzugang abschließen. Für einen HTTPS-Clone anschließend `gh auth setup-git` ausführen. | `gh api user --jq .login` nennt den richtigen Nutzer. `gh repo view ORG/REPO --json nameWithOwner` findet das vereinbarte Repo. |
-| 1Password | Im Arbeitskonto die Desktop-App öffnen und unter **Einstellungen → Entwickler** die Integration mit der 1Password CLI aktivieren. Der Mitarbeiter bestätigt die Systemabfrage. | `op vault get "Arbeitstresor" >/dev/null && echo "Tresor erreichbar"` meldet Erfolg. Ersetze `Arbeitstresor` durch den freigegebenen Namen. [1Password CLI](https://developer.1password.com/docs/cli/get-started/) |
-| Doppler | Sobald das Arbeits-Repo geklont ist, in dessen Ordner wechseln. `doppler login --scope "$PWD" --no-copy` ausführen, dann mit `doppler setup` das freigegebene Projekt und die Entwicklungskonfiguration auswählen. | `doppler run --no-fallback -- /usr/bin/true && echo "Doppler erreichbar"` bestätigt den aktuellen Zugriff, ohne Secret-Werte auszugeben. [Doppler CLI](https://docs.doppler.com/docs/install-cli) |
+| 1Password | App öffnen, anmelden, unter **Einstellungen → Entwickler** die CLI-Integration einschalten | `op vault list` zeigt nur die freigegebenen Tresore |
+| GitHub | `gh auth login`, dann `gh auth setup-git` | `gh api user --jq .login` nennt den eigenen Login |
+| Repo | `git clone` nach `~/Code/<repo>` | `git status` im Ordner läuft |
+| Doppler | Im Repo-Ordner `doppler login --scope "$PWD" --no-copy`, dann `doppler setup` | `doppler run --no-fallback -- /usr/bin/true && echo ok` |
 
-Wiederhole den Pfad- und Zugriffstest im ersten **T3-Terminal auf dem Mini**. So erkennst du, ob die Programme auch für den Agenten erreichbar sind. Einen Service-Account richtest du erst ein, wenn ein konkreter Hintergrundjob ohne anwesenden Menschen laufen soll.
+5. **T3:** T3-CLI nach Anleitung installieren, `t3 up --connect --no-lan`, `t3 status`. **Require approval for new devices** einschalten. Der Owner bestätigt den Laptop. Unter **Settings → Providers** Claude oder Codex für den Mini anmelden. Findet T3 den Agenten nicht, den Pfad aus `command -v claude` unter **Binary path** eintragen. [T3 installieren](https://t3.codes/docs/install) · [T3-Fernzugriff](https://t3.codes/docs/remote-access)
+6. **Browser:** Aside im Konto installieren, ein Arbeitsprofil anlegen und beim vereinbarten Portal anmelden. Patchright mit eigenem Chromium in `~/.venvs/patchright` installieren. [Aside](https://docs.aside.com/help/get-started.md) · [Patchright](https://github.com/Kaliiiiiiiiii-Vinyzu/patchright-python)
 
-## 3. T3 Connect für die tägliche Arbeit einrichten
+**Bestanden:** Ein neuer T3-Thread vom Laptop beantwortet „Führe `whoami`, `hostname` und `git status --short --branch` aus“ mit Mitarbeiterkonto, Mini und richtigem Branch. Der Agent liest über Aside den Workspace-Namen im Portal ab.
 
-1. **Im Standardkonto des Mac mini:** Installiere die T3-CLI nach Herstelleranleitung. Für diesen Dauerläufer übernimmt der CLI-Hintergrunddienst den Betrieb. Ein bereits als Desktop-Host eingerichteter Mac nutzt die T3-App als Server. Pro Arbeitskonto genau einen dieser Betriebswege verwenden. [T3 installieren](https://t3.codes/docs/install)
-2. Verwende ein firmenkontrolliertes T3-Konto für diesen Arbeitsplatz. Angemeldete Geräte sehen alle Hosts dieses Kontos. **Beim CLI-Dauerläufer** führst du im Terminal des Minis `t3 up --connect --no-lan` aus und prüfst die Verbindung mit `t3 status`. **Bei einem bereits eingerichteten Desktop-Host** aktivierst du T3 Connect in der laufenden App unter **Settings → Sharing & access**. Aktiviere für den gewählten Host **Require approval for new devices**, bevor du den Mitarbeiter-Laptop verbindest. [T3-Fernzugriff](https://t3.codes/docs/remote-access)
-3. **Am Laptop des Mitarbeiters:** Melde dich bei T3 Connect an. Der Owner bestätigt das neue Gerät. Wähle den Mini aus und richte unter **Settings → Providers** Claude oder Codex für **diesen Mini** ein. Der Mitarbeiter schließt den Anbieter-Login ab. [T3 und Agenten-Anbieter](https://t3.codes/docs/install)
-4. Klone das freigegebene Repo im Standardkonto unter `~/Code/` und öffne es auf dem Mini als T3-Projekt. Starte vom Laptop einen Thread mit diesem Auftrag: **„Führe `whoami`, `hostname` und `git status --short --branch` aus. Lies die README und sag mir in einem Satz, wozu das Repo dient.“**
+## 4. Übergabe (Owner vor Ort)
 
-**Bestanden:** Die Antwort nennt den Arbeitsnutzer, den Mini und den richtigen Branch. Falls T3 den lokal installierten Agenten nicht findet, ermittle im Arbeitskonto mit `command -v claude` oder `command -v codex` den Pfad und trage ihn beim Provider unter **Binary path** ein. [T3-Installation und Provider-Pfade](https://t3.codes/docs/install)
+1. **Neustart:** Owner startet den Mini neu und entsperrt FileVault. Der Mitarbeiter meldet sich per Bildschirmfreigabe an und sperrt den Bildschirm.
+2. **Test vom Laptop über den Handy-Hotspot:** SSH, ein neuer T3-Thread, der Aside-Lesetest. Läuft T3 nicht von selbst, das Anmeldeobjekt prüfen und den Neustart wiederholen.
+3. **Protokoll** in der Notiz des Admin-Eintrags in 1Password: Gerätename, Tailscale-IP, Mitarbeiterkonto, wer vor Ort entsperrt, Datum, Testergebnisse.
 
-## 4. SSH als unabhängigen zweiten Zugang testen
+**Nach einem Stromausfall** startet der Mini von selbst, bleibt aber am FileVault-Bildschirm stehen, bis jemand vor Ort entsperrt. Für geplante Neustarts per SSH: `sudo fdesetup authrestart`.
 
-1. **Owner:** Verbinde Mini und Mitarbeiter-Laptop mit dem Firmen-Tailnet. Begrenze die Tailscale-Freigabe für diesen Zugang auf den vorgesehenen Nutzer, den Mini und TCP-Port 22. Prüfe bestehende breitere Freigaben mit. Stelle den Mini in ein Büronetz, aus dem er ausschließlich die für seine Arbeit vorgesehenen Systeme erreicht. [Tailscale-Zugriffsregeln](https://tailscale.com/docs/features/access-control/grants/grants-explained)
-2. Aktiviere auf dem Mini **Systemeinstellungen → Allgemein → Freigaben → Entfernte Anmeldung**. Wähle **Nur diese Benutzer** und füge das Arbeitskonto hinzu. Hinterlege dessen öffentlichen SSH-Schlüssel im Arbeitskonto unter `~/.ssh/authorized_keys`. Der private Schlüssel bleibt beim Mitarbeiter. [Apple-Fernanmeldung](https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac)
-3. **Mitarbeiter:** Wechsle am Laptop auf den Handy-Hotspot. Verbinde Tailscale. Ersetze in diesem Befehl `ARBEITSNUTZER` und `TAILSCALE-NAME` durch eure Werte. Vergleiche beim ersten Verbinden den angezeigten Host-Fingerabdruck mit dem Mini.
+## Wenn etwas ausfällt
 
-   ```bash
-   ssh -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no \
-     ARBEITSNUTZER@TAILSCALE-NAME 'whoami && hostname'
-   ```
+| Symptom | Zuerst prüfen |
+|---|---|
+| Weder SSH noch T3 | vor Ort: Strom, FileVault-Bildschirm, Netzwerk |
+| SSH geht, T3 nicht | `t3 service status` im Mitarbeiterkonto |
+| T3 geht, SSH nicht | Tailscale am Mini, Tailnet-Regel für Port 22, `authorized_keys` |
+| Nur das Portal nicht | Aside-Arbeitsprofil öffnen, Sitzung erneuern |
 
-**Bestanden:** Über den Hotspot erscheinen Arbeitsnutzer und Gerätename. Der Zugang funktioniert auch bei geschlossenem T3-Fenster auf dem Laptop. Dafür braucht der Router keine Portweiterleitung.
+## Mitarbeiterwechsel
 
-## 5. Browser so einrichten, dass der Agent wirklich arbeiten kann
-
-| Aufgabe | Einrichtung | Funktionstest |
-|---|---|---|
-| **Eine Seite gemeinsam mit dem Agenten ansehen** | Öffne den eingebauten Browser im T3-Projekt. Beim ersten Start lädt T3 den Browser für den Host. | Lass den Agenten `example.com` öffnen und die sichtbare Überschrift nennen. Du siehst dieselbe Seite im Projekt. [T3-Browser](https://t3.codes/docs/remote-access) |
-| **In einem angemeldeten Portal arbeiten** | Installiere **Aside** im Arbeitskonto. Lege ein reines Arbeitsprofil an und melde dich darin beim vereinbarten Portal an. Installiere die CLI unter **Settings → Developers**. Öffne ein neues Terminal und führe `aside guide` aus. | Lass den T3-Agenten über die lokale Aside-CLI im Arbeitsprofil den Namen des angemeldeten Firmen-Workspaces ablesen. Vergleiche ihn mit der Anzeige im Portal. [Aside einrichten](https://docs.aside.com/help/get-started.md) · [Aside-CLI](https://docs.aside.com/help/developers.md) |
-| **Einen wiederholbaren Browserablauf ausführen** | Installiere **Patchright** mit eigenem Chromium in einer Python-Umgebung des Arbeitsnutzers. Dafür brauchst du keine Portal-Cookies. | Führe den folgenden Test aus einem T3-Terminal auf dem Mini aus. Er öffnet Chromium, klickt einen Button und prüft das Ergebnis. [Patchright für Python](https://github.com/Kaliiiiiiiiii-Vinyzu/patchright-python) |
-
-**Patchright einrichten und testen** setzt ein aktuelles `python3` voraus. Fehlt es, installiere zuerst Python 3 für macOS. [Python für macOS](https://www.python.org/downloads/macos/)
-
-```bash
-python3 -m venv "$HOME/.venvs/patchright"
-"$HOME/.venvs/patchright/bin/python" -m pip install patchright
-"$HOME/.venvs/patchright/bin/patchright" install chromium
-
-"$HOME/.venvs/patchright/bin/python" - <<'PY'
-from patchright.sync_api import sync_playwright
-
-with sync_playwright() as p:
-    browser = p.chromium.launch()
-    page = browser.new_page()
-    page.set_content("""
-        <button>Test starten</button><output></output>
-        <script>
-          document.querySelector("button").onclick = () =>
-            document.querySelector("output").textContent = "OK";
-        </script>
-    """)
-    page.get_by_role("button", name="Test starten").click()
-    assert page.locator("output").inner_text() == "OK"
-    browser.close()
-    print("Patchright OK")
-PY
-```
-
-**Bestanden:** Der Mitarbeiter sieht den T3-Browsertab, Aside erkennt den richtigen Firmen-Workspace und das Terminal meldet `Patchright OK`. Die drei Tests decken unterschiedliche Fehler ab. Ein grüner Chromium-Test sagt noch nichts über den Portal-Login aus.
-
-## 6. Autostart, Berechtigungen und Sicherung einmal richtig setzen
-
-| Einstellung | Was du setzt | Woran du erkennst, dass es funktioniert |
-|---|---|---|
-| **Strom und Ruhezustand** | Unter **Energie** automatischen Ruhezustand bei ausgeschaltetem Display verhindern. Beim Mac mini den Start nach Stromausfall aktivieren, sofern angeboten. | Sperre den Bildschirm. Starte vom Laptop einen neuen T3-Auftrag. [Mac mini als Server](https://support.apple.com/en-euro/guide/mac-mini/apd05a94454f/mac) |
-| **Start bei Anmeldung** | Beim CLI-Host startet der T3-Benutzerdienst mit der Anmeldung im Arbeitskonto. Beim Desktop-Host fügt der Mitarbeiter die T3-App zu seinen Anmeldeobjekten hinzu. Tailscale und, wenn täglich gebraucht, Aside unter **Allgemein → Anmeldeobjekte & Erweiterungen** prüfen. Das Arbeitskonto nach der Arbeit sperren. | Nach der nächsten lokalen Anmeldung funktionieren T3, SSH und der Aside-Lesetest wieder. [T3-Hintergrunddienst](https://t3.codes/docs/background-service) · [Tailscale nach Neustart](https://tailscale.com/docs/how-to/run-unattended) |
-| **Agentenrechte** | Starte mit dem Arbeits-Repo als freigegebenem Ordner und mit Rückfrage für Aktionen außerhalb. Erteile zusätzliche macOS-Rechte erst für eine konkrete Funktion. | Der Agent kann eine Testdatei im Arbeits-Repo anlegen. Eine benötigte Freigabe lässt sich der richtigen App und Aktion zuordnen. |
-| **Git-Hooks** | Falls das Repo Hooks mitliefert, führe dessen dokumentierten Setup-Befehl im Arbeitskonto aus. Prüfe den vorgesehenen Hook an einer harmlosen Teständerung auf einem lokalen Testbranch. | Der konfigurierte Check läuft beim vorgesehenen Git-Befehl und meldet das erwartete Ergebnis. Ein frischer Clone allein belegt das nicht. |
-| **Sicherung** | Arbeitsdateien gehören ins Firmen-Repo oder Team-Drive. Richte für lokale Einzelstücke ein verschlüsseltes Backup ein. | Öffne eine Repo-Datei auf einem zweiten Gerät. Stelle eine lokale Testdatei aus dem Backup unter einem anderen Namen wieder her. [Apple Time Machine](https://support.apple.com/en-us/104984) |
-
-## 7. Übergabe mit echtem Neustart
-
-Plane den Neustart, solange der Owner vor Ort ist. Prüfe nach der Anmeldung im Arbeitskonto den gewählten T3-Host. Beim CLI-Host zeigt `t3 service status` den laufenden Dienst. Beim Desktop-Host ist der Autostart bestanden, wenn sich nach der Anmeldung selbstständig ein T3-Fenster öffnet. Fehlt es, vermerke den Autostart als fehlgeschlagen. Für den sofortigen Zugriff kannst du T3 von Hand öffnen. Prüfe danach das Anmeldeobjekt und wiederhole den Neustarttest. Für einen Kaltstart mit FileVault muss jemand vor Ort entsperren können. [T3-Dienstverhalten](https://t3.codes/docs/background-service) · [Apple FileVault](https://support.apple.com/en-gb/guide/mac-help/mh11785/mac)
-
-1. **Owner:** Starte den Mini neu, entsperre FileVault und stelle die Anmeldung im Arbeitskonto her. Sperre anschließend den Bildschirm.
-2. **Mitarbeiter am Hotspot:** Verbinde dich per SSH. Starte danach über T3 einen **neuen** Thread im Arbeits-Repo. Wiederhole den Aside-Lesetest und den Patchright-Klicktest.
-3. **Gemeinsam:** Haltet im privaten Übergabeprotokoll Gerätename, Arbeitsnutzer, Owner, Person für die Entsperrung vor Ort, Datum und Testergebnisse fest. Verweise für die Wiederherstellung auf den Tresoreintrag. Schlüssel und Passwörter bleiben im Tresor.
-
-**Wenn etwas ausfällt:** Sind beide Fernzugänge weg, prüft vor Ort zuerst FileVault, Anmeldung, Strom und Netzwerk. Funktioniert nur SSH, prüft beim CLI-Host `t3 service status`. Beim Desktop-Host prüft ihr vor Ort, ob die T3-App im Arbeitskonto mit geöffnetem Fenster läuft. Funktioniert T3 allein, prüft Tailscale, die Freigabe für Port 22 und den SSH-Schlüssel. Funktioniert nur das Portal nicht, öffnet das gewählte Aside-Arbeitsprofil und erneuert dort die Sitzung.
-
-**Bei Mitarbeiterwechsel:** Der Owner sichert die Arbeitsdateien, widerruft T3-Geräte und Sitzungen, entzieht Tailnet-, Repo-, Provider- und Tresorzugriff und entfernt den öffentlichen SSH-Schlüssel.
-
-**Doppler:** Der Owner entzieht den Zugriff auf das Arbeitsprojekt. Verlässt der Mitarbeiter die Firma, entfernt der Owner ihn auch aus dem Doppler-Workplace. Prüfe im bisher verwendeten Arbeitskonto und Repo mit `doppler run --no-fallback -- /usr/bin/true`, dass Doppler den Zugriff verweigert. Bleibe im Arbeitskonto und im Stammordner desselben Repos. Führe `doppler login revoke --scope "$PWD"` aus. Bestätige den Widerruf, wenn die CLI den Pfad dieses Repos anzeigt. [Doppler-Teamverwaltung](https://docs.doppler.com/docs/workplace-team)
-
-Der Owner sperrt das Arbeitskonto. Gemeinsam bekannte Passwörter wechseln und Portal-Sitzungen widerrufen. Zum Abschluss testet der Owner den eigenen Zugang und prüft, dass das bisherige Gerät keinen Zugriff mehr hat.
+1. Arbeitsdateien sichern, die liegen ohnehin im Repo oder Team-Drive.
+2. Zugriffe entziehen: T3-Geräte und Sitzungen, Tailnet, Repo, Provider, 1Password-Tresore, Doppler-Projekt. Verlässt die Person die Firma, auch den Doppler-Workplace.
+3. Auf dem Mini per SSH: Mitarbeiterkonto sperren, `authorized_keys` leeren, aus `com.apple.access_ssh` und `com.apple.access_screensharing` entfernen.
+4. Gemeinsam genutzte Passwörter wechseln, Portal-Sitzungen widerrufen. Prüfen, dass das alte Gerät keinen Zugriff mehr hat.
