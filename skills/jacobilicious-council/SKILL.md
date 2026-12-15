@@ -37,7 +37,12 @@ voice in chat. If the file is missing, use a plain, friendly tone.
 Use the seats in the settings file. The user may pick fewer for this run.
 
 - Run all seats at the same time. A Claude seat is a subagent with that
-  seat's model. Any other seat runs its command from the settings file.
+  seat's model. For any other seat, write its brief to
+  `briefs/<seat>-round-<n>.md` in the run folder and run the seat's command
+  template with that path in place of `<brief-file>`. If a seat's call has
+  no `<brief-file>`, run `jacobilicious-council-setup` for it first.
+- A command seat cannot change files. In ui mode it returns its change in
+  the reply, and the chair puts it into that seat's copy.
 - Send each seat the full brief and the full current state every round,
   never only what changed.
 - Never give a seat another seat's answer, score or reasoning.

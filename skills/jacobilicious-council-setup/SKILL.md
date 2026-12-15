@@ -17,8 +17,10 @@ voice in chat. If the file is missing, use a plain, friendly tone.
 1. Seats. Test every candidate with 1 short call that asks for "OK":
    - every Claude model the subagent tool offers, such as opus, sonnet and haiku
    - other AI tools on this computer: `codex` (OpenAI) and `gemini` (Google).
-     Check with `command -v`, then 1 test call that cannot change files.
-     Record the exact command that worked.
+     Check with `command -v`. Write a command template that reads the
+     prompt from a file, with `<brief-file>` where the file path goes, and
+     that cannot change files. Test it on a file that asks for "OK".
+     Record the template, not the test.
 
    Show a table: seat, model, works yes or no. Recommend 3 or 4 seats, with
    at least 1 non-Claude tool if one works, because models from different
@@ -54,7 +56,7 @@ Checked: <date>
 | Seat | Runs as | Call |
 |---|---|---|
 | <name> | Claude subagent | model: <model> |
-| <name> | command | `<exact command that worked>` |
+| <name> | command | `<command template with <brief-file>>` |
 
 ## Defaults
 Target: <n> · Rounds: <n>, <n> when only text changes

@@ -88,7 +88,8 @@ Reply with:
 - 1 change that raises it, made in your copy, with a 1-line reason
 - problems that only show at another size, each on a line starting with LATER
 
-Change only your copy. Start no subagents.
+Change only your copy. If you cannot write files, put the changed HTML in your reply.
+Start no subagents.
 ```
 
 ## End

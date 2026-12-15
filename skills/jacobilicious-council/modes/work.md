@@ -25,6 +25,9 @@ Show the topics with the round 1 plan. The user may correct them.
    same thing, keep 1 wording. Decline the rest in 1 line each.
 4. Update the ledger and start the next round on the new `current/`.
 
+For feedback only, skip the copies and changes: send the brief once and
+report the scores and suggested changes.
+
 ## Seat brief
 
 ```text
