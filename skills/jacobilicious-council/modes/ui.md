@@ -64,8 +64,10 @@ The chair works alone on the frozen version.
 3. Keep the explore size exactly as frozen. If a size cannot hold the
    design, tell the user. Never redesign on your own.
 4. Run scoring-only rounds at every size. A topic that fails at any size
-   scores at most 6. Fix and rerun until no seat reports a failure, or 2
-   rounds bring no change.
+   scores at most 6. Fix what fails and rerun until a stop rule in
+   `SKILL.md` is met. In these rounds, seats get the brief below with the
+   change line replaced by "each state and size that fails, and what fails",
+   and they change no files.
 
 ## Seat brief
 

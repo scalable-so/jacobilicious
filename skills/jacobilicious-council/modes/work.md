@@ -21,8 +21,10 @@ Show the topics with the round 1 plan. The user may correct them.
 1. Before round 1, copy the work into the run folder as `before/` and
    `current/`. Fix what the user already named as wrong in `current/`.
 2. Send every seat the brief below.
-3. Apply the changes that lift the lowest scores. When seats ask for the
-   same thing, keep 1 wording. Decline the rest in 1 line each.
+3. If a stop rule is met, stop here, so the report's scores match
+   `current/`. Otherwise apply the changes that lift the lowest scores.
+   When seats ask for the same thing, keep 1 wording. Decline the rest in
+   1 line each.
 4. Update the ledger and start the next round on the new `current/`.
 
 For feedback only, skip the copies and changes: send the brief once and
