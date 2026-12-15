@@ -47,10 +47,10 @@ You can pause at any time. The same command picks up where you left off.
 | Claude Code | As the desktop app or in the terminal. Not in the browser. |
 | A GitHub account | It holds your private backup. The setup helps you create one. |
 
-## The 5 skills
+## The 7 skills
 
 A skill is a guide that Claude Code loads for a task.
-You only start the setup yourself. The other 4 start on their own when they are needed.
+You start the setup and the council yourself. The other 5 start on their own when they are needed.
 
 | Skill | Starts when | What it does |
 |---|---|---|
@@ -59,6 +59,8 @@ You only start the setup yourself. The other 4 start on their own when they are 
 | `jacobilicious-audit` | you want to know if everything works | Checks the backup and finds what makes your sessions slow. |
 | `jacobilicious-engineer` | you want to turn a task into a skill | Writes new skills and rules for your agent. |
 | `jacobilicious-ai-native` | you want to know how AI-native your setup is | Scores your repos and setup out of 100 and lists the next steps, best first. |
+| `jacobilicious-council` | you type `/jacobilicious-council` | Several AI models judge a piece of work, a page design or a growth decision, round by round. |
+| `jacobilicious-council-setup` | you set up or change the council | Picks the AI models, default target and rounds, page sizes and marketing advisors. |
 
 ## Extra skill: scalable-autoscale
 
@@ -121,7 +123,7 @@ jacobilicious/
 ├── README.md        this file
 ├── install.sh       copies the skills to ~/.claude
 ├── brand.md         the voice of Jacobilicious in the chat
-└── skills/          the 5 setup skills and scalable-autoscale
+└── skills/          the 7 Jacobilicious skills and scalable-autoscale
 ```
 
 `install.sh` deletes nothing. An older copy of the skills moves to the archive in `~/.claude/skills-archive/`.
