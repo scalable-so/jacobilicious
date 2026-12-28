@@ -77,6 +77,10 @@ It asks you 3 times: before it spends credits, after the plan, and at the end. N
 
 Type `/scalable-autoscale B0XXXXXXXX`. It only starts when you type it.
 
+## Extra prompt: a Claude pool
+
+[One private address for the Claude login that still has room](setup/claude-pool/README.md) is 1 prompt. Your agent builds 1 private address for the Claude subscriptions your team already has. Subscriptions only. Not API keys. A MacBook with an M1 chip is enough.
+
 ## What the setup creates
 
 The setup suggests 3 private folders with history. Such a folder is called a repo.
