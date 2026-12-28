@@ -30,11 +30,14 @@ DONE WHEN
    from outside my private network.
 4. When I disable one subscription, the next request still succeeds
    through another. If I only have one, tell me this point is not covered.
-5. I can turn off one person. The others keep working.
-6. I can see which subscription is close to its limit this week.
-7. If two logins share one limit, you tell me. They do not add room.
-8. After a restart and login, the pool comes back without me doing anything.
-9. One command sends my own Claude Code through the pool. One command
+5. When one subscription hits its limit, the next request still succeeds
+   through another. If you cannot put one at its limit, say this point
+   is not tested.
+6. I can turn off one person. The others keep working.
+7. I can see which subscription is close to its limit this week.
+8. If two logins share one limit, you tell me. They do not add room.
+9. After a restart and login, the pool comes back without me doing anything.
+10. One command sends my own Claude Code through the pool. One command
    brings it back to my normal login.
 Prove each point with a test and show me the result. Say "not tested"
 where you could not test.
