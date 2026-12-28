@@ -77,6 +77,10 @@ It asks you 3 times: before it spends credits, after the plan, and at the end. N
 
 Type `/scalable-autoscale B0XXXXXXXX`. It only starts when you type it.
 
+## Extra prompt: your own AI gateway
+
+[Build your own AI gateway](setup/ai-gateway/README.md) is 1 prompt for Claude Code. Your agent builds 1 private address for your team, with a key and a monthly budget per person. The computer can be a MacBook with an M1 chip.
+
 ## What the setup creates
 
 The setup suggests 3 private folders with history. Such a folder is called a repo.
